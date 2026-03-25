@@ -17,7 +17,7 @@ The methodology repo is the authoritative reference.
 
 ## What It Evaluates
 
-Four evaluation dimensions — load `references/evaluation-criteria.md` for full checklists:
+Four evaluation dimensions — see the evaluation criteria defined in the appendix below (see [Evaluation Criteria](#evaluation-criteria)):
 - **A. Core Principles Compliance** — 7 principles scored 1-5 with evidence
 - **B. Failure Mode Vulnerability** — 10 failure modes rated PROTECTED / PARTIALLY PROTECTED / VULNERABLE
 - **C. Structural Integrity** — Cross-file links, orphaned entities, required fields
@@ -119,3 +119,93 @@ The [LLM-First Specification](https://github.com/gim-home/llm-first-specs) repo 
 - [Case Study 4: Methodology Capture](https://github.com/gim-home/llm-first-specs/blob/main/CASE_STUDY_4_Methodology.md) — Methodology capture with exit criteria
 
 These are loaded into context at runtime via Phase 0.
+
+---
+
+## Appendix
+
+### Evaluation Criteria {#evaluation-criteria}
+
+#### A. Core Principles Compliance (scored 1-5)
+
+1. **Stable Identifiers** — Does every important concept have a stable ID? Consistent format? No fragile references (row numbers, section numbers)?
+2. **Explicit Relationships** — Are ALL relationships navigable markdown links? No prose descriptions masquerading as relationships? Full-path cross-file format?
+3. **Consistent Structure** — Predictable patterns? Consistent header hierarchy? Parseable by an LLM?
+4. **Projection Pattern** — Can audience-specific views be generated? Does at least one projection exist?
+5. **Markdown as Database** — IDs as primary keys? Links as foreign keys? Schema documented?
+6. **Verification Loop** — Is verification repeatable? Are there prompts/checklists for re-running checks?
+7. **Definitions as First-Class** — Every important term defined? Ambiguities surfaced? Source attribution?
+
+#### B. Failure Mode Vulnerability (10 checks)
+
+For each of the 10 failure modes from the [whitepaper](https://github.com/gim-home/llm-first-specs/blob/main/WHITEPAPER_LLM_Driven_Specification.md#lessons-learned):
+- **PROTECTED** — The project actively prevents this failure mode
+- **PARTIALLY PROTECTED** — Some protection but gaps exist
+- **VULNERABLE** — The project is susceptible to this failure mode
+
+Failure modes checked:
+1. Missing or Unstable Identifiers
+2. Implicit Relationships
+3. Overloaded Definitions
+4. Inconsistent Formatting or Structure
+5. Mixing Authoritative Truth with Draft Brainstorming
+6. Unstructured Word or Loop Documents in Authoring Path
+7. Missing Projections for Complex Data
+8. No Verification Loop
+9. Shallow Definitions or Partial Schemas
+10. Attempting Multi-step Reasoning Without Structure
+
+#### C. Structural Integrity
+
+- All cross-file links resolve to existing anchors
+- No bare-anchor cross-file references
+- No orphaned entities (defined but never referenced)
+- No dangling references (referenced but never defined)
+- Consistent anchor format (`{#id}` pattern)
+- Every activity has: owner, status, evidence field
+- Every decision has: date, source, participants
+
+#### D. Case Study Pattern Alignment
+
+- Specs as Queryable Knowledge (CS1)
+- Markdown as Database / POR pattern (CS2)
+- Multi-Audience Views (CS3)
+- Methodology Capture with exit criteria (CS4)
+- SQL/structured data in context (CS5)
+
+### Acceptance Criteria {#acceptance-criteria}
+
+#### Must-Pass Criteria
+
+| # | Criterion | How to Verify |
+|---|-----------|---------------|
+| AC-1 | Produces `AUDIT_REPORT.md` in the target directory | File exists after skill completes |
+| AC-2 | Report contains an Alignment Scorecard with all 7 principles scored 1-5 | Check report has 7 rows, each with numeric score and evidence text |
+| AC-3 | Report contains Failure Mode Assessment with all 10 modes rated | Check report has 10 items each rated PROTECTED, PARTIALLY PROTECTED, or VULNERABLE |
+| AC-4 | Report contains Structural Issues section with specific findings | Section present; if no issues found, explicitly states "No structural issues found" |
+| AC-5 | Report contains Improvement Opportunities ranked by impact | Each opportunity tagged High/Medium/Low |
+| AC-6 | Skill is read-only — no project files modified or created (except AUDIT_REPORT.md) | Compare file checksums before/after audit |
+| AC-7 | Works on projects NOT created by `/llm-first-init` | Run against a plain markdown project with no LLM-First structure |
+| AC-8 | Uses evaluation criteria defined in appendix during execution | Criteria from all 4 dimensions (A–D) reflected in report |
+
+#### Test Scenarios
+
+##### Scenario 1: Audit an llm-first-init scaffold
+- **Input:** Any project directory scaffolded by `/llm-first-init` (10 markdown files with stable IDs, cross-file links, and structural guarantees)
+- **Expected:** High scores (4-5) on most principles, most failure modes PROTECTED, few structural issues
+- **Validates:** AC-1, AC-2, AC-3, AC-4, AC-5
+
+##### Scenario 2: Audit a plain markdown project
+- **Input:** A directory with 3 markdown files, no stable IDs, no cross-file links
+- **Expected:** Low scores (1-2) on principles, most failure modes VULNERABLE, many improvement opportunities
+- **Validates:** AC-7, AC-2, AC-3, AC-5
+
+##### Scenario 3: Audit a project with broken links
+- **Input:** A scaffold where some cross-file links point to non-existent anchors
+- **Expected:** Structural Issues section lists each broken link with file and line
+- **Validates:** AC-4, AC-8
+
+##### Scenario 4: Read-only guarantee
+- **Input:** Any project directory
+- **Expected:** Only `AUDIT_REPORT.md` is created; all other files unchanged
+- **Validates:** AC-6

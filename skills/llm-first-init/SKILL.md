@@ -113,7 +113,7 @@ The skill executes 7 phases sequentially (Phase 0 + 6 pipeline phases), waiting 
 ### Phase 5: SCAFFOLD
 **Trigger:** Phase 4 complete (user confirmed)
 **Actions:**
-Generate 9 scaffold files in the target directory. Load `references/scaffold-schema.md` for the full file table, ID schemes, and structural guarantees that must be enforced.
+Generate 9 scaffold files in the target directory following the scaffold schema defined in the appendix below (see [Scaffold Schema](#scaffold-schema)).
 
 > **Note:** Human-readable projections (status briefs, executive summaries) are produced by [`/llm-first-reporting`](../llm-first-reporting/SKILL.md), not by this skill.
 
@@ -181,3 +181,82 @@ The [LLM-First Specification](https://github.com/gim-home/llm-first-specs) repo 
 - [Example User Story](https://github.com/gim-home/llm-first-specs/blob/main/references/US-5616693.md) — Executable user story with stable IDs
 
 These are loaded into context at runtime via Phase 0.
+
+---
+
+## Appendix
+
+### Scaffold Schema {#scaffold-schema}
+
+#### Output Files
+
+| File | Content | ID Scheme |
+|------|---------|-----------|
+| `PROJECT.md` | Master index, methodology reference, canonical source declaration, exit criteria, verification prompts | — |
+| `GLOSSARY.md` | Canonical definitions for all project terms; ambiguous terms flagged with ⚠️ pointing to AMB-* entries | `DEF-*` |
+| `ENTITIES.md` | People, teams, systems, artifacts with roles and relationships | `ENT-*` |
+| `ACTIVITIES.md` | Work items / action items with owner, status, evidence, dependencies | `ACT-*` |
+| `RELATIONSHIPS.md` | Explicit link map — navigable markdown (no code-block trees) | — |
+| `DECISIONS.md` | Strategic decisions from meetings and documents with rationale | `DEC-*` |
+| `SOURCES.md` | Catalog of all input sources with retrieval metadata | `SRC-*` |
+| `DISCOVERY.md` | Search log with triage decisions (included/excluded/deferred) | `DISC-*` |
+| `CONSISTENCY_REPORT.md` | Conflicts, ambiguities, gaps with resolution status | `CON-*`, `AMB-*`, `GAP-*` |
+
+> **Note:** Human-readable projections (status briefs, executive summaries) are produced by [`/llm-first-reporting`](../../llm-first-reporting/SKILL.md). This skill produces the structured source of truth; the reporting skill projects it for human audiences.
+
+#### Structural Guarantees
+
+These invariants MUST be enforced on every generated file:
+
+- Every entity has a stable ID with `{#anchor}`
+- Every cross-file reference uses full-path format `[ID](FILE.md#anchor)`
+- Every activity links to its originating commitment and source
+- Every decision links to its source meeting/document
+- Every status claim has an evidence field (even if empty)
+- Canonical source declaration present
+- Methodology reference present (link, not duplication)
+- Exit criteria section present
+
+### Acceptance Criteria {#acceptance-criteria}
+
+#### Must-Pass Criteria
+
+| # | Criterion | How to Verify |
+|---|-----------|---------------|
+| AC-1 | Produces all 9 scaffold files in target directory | Check: PROJECT.md, GLOSSARY.md, ENTITIES.md, ACTIVITIES.md, RELATIONSHIPS.md, DECISIONS.md, SOURCES.md, DISCOVERY.md, CONSISTENCY_REPORT.md |
+| AC-2 | Every entity across all files has a stable ID with `{#anchor}` | Grep all files for entity headers; each must have `{#ID}` anchor |
+| AC-3 | Every cross-file reference uses full-path format `[ID](FILE.md#anchor)` | No bare-anchor cross-file refs (e.g., `[ID](#anchor)` referencing another file) |
+| AC-4 | All cross-file links resolve to existing anchors | Follow every `[...](FILE.md#anchor)` link; target file and anchor must exist |
+| AC-5 | User gates are respected — skill pauses at Phase 1, 2, and 4 gates | Skill asks for confirmation before proceeding past each gate |
+| AC-6 | SOURCES.md catalogs every input source with SRC-* ID | Each provided source appears with stable ID, type, title, retrieval status |
+| AC-7 | CONSISTENCY_REPORT.md surfaces conflicts, ambiguities, and gaps | CON-*, AMB-*, GAP-* items present (or explicit "none found" statement) |
+| AC-8 | Graceful degradation without WorkIQ | When WorkIQ unavailable: Phase 1 accepts paste, Phase 2 skipped with note, Phases 3-6 proceed |
+| AC-9 | Every ACT-* has owner, status, evidence field, and source link | Grep ACTIVITIES.md; each entry has all 4 required fields |
+| AC-10 | Scaffold output matches the schema defined in appendix | Output files match schema (correct file names, ID schemes, structural guarantees) |
+
+#### Test Scenarios
+
+##### Scenario 1: Full pipeline with WorkIQ
+- **Input:** Project name + 3 SharePoint URLs + 1 Teams meeting link
+- **Expected:** All 7 phases execute; 9 files produced; user prompted at 3 gates; DISCOVERY.md contains WorkIQ search results
+- **Validates:** AC-1, AC-5, AC-6, AC-10
+
+##### Scenario 2: Graceful degradation without WorkIQ
+- **Input:** Project name + manual text paste (no URLs)
+- **Expected:** Phase 1 accepts paste; Phase 2 skipped with note in DISCOVERY.md; Phases 3-6 produce valid scaffold (9 files)
+- **Validates:** AC-8, AC-1, AC-2, AC-3
+
+##### Scenario 3: Cross-file link integrity
+- **Input:** Any valid source set
+- **Expected:** Phase 6 validates all links resolve; no dangling references; no bare-anchor cross-file refs
+- **Validates:** AC-2, AC-3, AC-4
+
+##### Scenario 4: Consistency report with conflicting sources
+- **Input:** Two documents that define the same term differently
+- **Expected:** CONSISTENCY_REPORT.md contains AMB-* entry with both source SRC-* links and suggested resolution
+- **Validates:** AC-7
+
+##### Scenario 5: Meeting transcript extraction
+- **Input:** Project name + local .vtt transcript file
+- **Expected:** DECISIONS.md contains DEC-* entries extracted from transcript; ACTIVITIES.md contains ACT-* action items with owner/deadline from transcript
+- **Validates:** AC-6, AC-9

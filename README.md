@@ -46,17 +46,13 @@ llm-first-skills/
 ├── README.md                          # This file
 └── skills/
     ├── llm-first-init/
-    │   ├── SKILL.md                   # Skill definition
-    │   └── references/                # Schema and acceptance criteria
+    │   └── SKILL.md                   # Skill definition (includes schema and acceptance criteria)
     ├── llm-first-update/
-    │   ├── SKILL.md                   # Skill definition
-    │   └── references/                # Delta schema and acceptance criteria
+    │   └── SKILL.md                   # Skill definition (includes delta schema and acceptance criteria)
     ├── llm-first-audit/
-    │   ├── SKILL.md                   # Skill definition
-    │   └── references/                # Evaluation and acceptance criteria
+    │   └── SKILL.md                   # Skill definition (includes evaluation and acceptance criteria)
     └── llm-first-reporting/
-        ├── SKILL.md                   # Skill definition
-        └── references/                # Formatting conventions and acceptance criteria
+        └── SKILL.md                   # Skill definition (includes formatting conventions and acceptance criteria)
 ```
 
 ## Requirements
