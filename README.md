@@ -28,6 +28,18 @@ Supports status briefs, executive summaries, team briefings, progress reports, a
 
 **[Skill Definition →](skills/llm-first-reporting/SKILL.md)**
 
+### `/llm-first-planner-sync` — Microsoft Planner Sync
+Two-way sync of LLM-First action items (`ACT-*`) with a Microsoft Planner plan.
+Each project folder maps to a bucket and each `ACT-*` to a task; surfaces a diff and gates writes on user approval in both directions.
+
+**[Skill Definition →](skills/llm-first-planner-sync/SKILL.md)**
+
+### `/llm-first-self-update` — Plugin Self-Evolution
+Evolves the LLM-First skills when the methodology repo changes or new capabilities emerge.
+Detects drift between the methodology and skill definitions, proposes changes, and applies approved updates while maintaining cross-skill consistency.
+
+**[Skill Definition →](skills/llm-first-self-update/SKILL.md)**
+
 ## Methodology
 
 These skills implement the methodology defined in [LLM-First Specification](https://github.com/gim-home/llm-first-specs):
@@ -51,8 +63,12 @@ llm-first-skills/
     │   └── SKILL.md                   # Skill definition (includes delta schema and acceptance criteria)
     ├── llm-first-audit/
     │   └── SKILL.md                   # Skill definition (includes evaluation and acceptance criteria)
-    └── llm-first-reporting/
-        └── SKILL.md                   # Skill definition (includes formatting conventions and acceptance criteria)
+    ├── llm-first-reporting/
+    │   └── SKILL.md                   # Skill definition (includes formatting conventions and acceptance criteria)
+    ├── llm-first-planner-sync/
+    │   └── SKILL.md                   # Skill definition (two-way Microsoft Planner sync)
+    └── llm-first-self-update/
+        └── SKILL.md                   # Skill definition (plugin self-evolution against the methodology)
 ```
 
 ## Requirements

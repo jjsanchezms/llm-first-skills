@@ -202,7 +202,7 @@ These are loaded into context at runtime via Phase 0.
 | `DISCOVERY.md` | Search log with triage decisions (included/excluded/deferred) | `DISC-*` |
 | `CONSISTENCY_REPORT.md` | Conflicts, ambiguities, gaps with resolution status | `CON-*`, `AMB-*`, `GAP-*` |
 
-> **Note:** Human-readable projections (status briefs, executive summaries) are produced by [`/llm-first-reporting`](../../llm-first-reporting/SKILL.md). This skill produces the structured source of truth; the reporting skill projects it for human audiences.
+> **Note:** Human-readable projections (status briefs, executive summaries) are produced by [`/llm-first-reporting`](../llm-first-reporting/SKILL.md). This skill produces the structured source of truth; the reporting skill projects it for human audiences.
 
 #### Structural Guarantees
 
