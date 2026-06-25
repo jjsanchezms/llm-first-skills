@@ -76,6 +76,41 @@ appendix. The whole site is Entra-gated, so the skill cannot browse it at runtim
 embedded contract and the user-supplied API key, and asks the user to paste the current
 **Project Storage** docs only if/when two-way config-backed sync is requested (Phase 6).
 
+## UX & Human-Digestibility Principles {#ux-principles}
+
+The app is a **projection that answers questions**, not a web rendering of the markdown. A reader
+should grasp the situation in seconds without opening a single source file. Apply all eight
+principles in Phase 3; they are verified by AC-11..AC-13.
+
+1. **Answer questions, don't mirror files.** Organize views around the questions a stakeholder
+   actually asks — "What's at risk? What's due next? Who do I chase? What was decided?" — not around
+   source filenames. **Never create one tab per markdown file.**
+2. **Lead with synthesis (inverted pyramid).** The landing view is a **Briefing**: the single
+   biggest risk up top, then a posture rollup, then what's due next, then what needs a decision.
+   Detail lives one click deeper.
+3. **Encode priority visually.** Severity, status, and urgency are colour/shape/weight (severity
+   dots, status pills, countdown chips), not just words in a sentence. The eye should land on the
+   worst thing first.
+4. **Humanize the database keys.** Show **names**, not IDs — "JJ Sánchez", not "ENT-1". The stable
+   ID is retained as a tooltip/`data-ref` for navigation and is first-class only in the **Reference**
+   view. Cross-references render as the human label.
+5. **Progressive disclosure.** Default to the synthesized answer; tuck evidence, rationale,
+   provenance, and raw fields behind `<details>`/expanders. Never wall-of-text the reader.
+6. **Make time and relationships visual.** Render dates on a **Timeline** with live countdowns
+   ("in 6d", "~Aug") anchored on `today`; render gating dependency chains as a left-to-right
+   **flow**, and the status portfolio as a **board** grouped by status.
+7. **Provenance one tap away.** Every synthesized claim links to its `SRC-*`/item so a skeptical
+   reader can verify in one click — but provenance never clutters the default reading view.
+8. **Structure pivotal facts as data, not prose.** Dates, owners, ETAs, and severity are typed
+   fields (so the UI can sort, colour, and count them), not sentences to be re-parsed. This is why
+   `content.json` carries `dependencies[]` with `etaDate`/`severity`/`status` and an owner ref.
+
+**Resulting information architecture (Phase 3 view set):** **Briefing** (synthesis landing),
+**Risks** (blocked / at-risk, highest severity first), **Timeline** (dated milestones + countdowns),
+**Dependencies** (gating flow + status board), **People** (ownership narrative + who-to-chase),
+**Decisions** (what was settled + why), **Reference** (the only ID-first view: glossary, sources,
+and a full ID index — where mirroring the markdown is appropriate).
+
 ## Pipeline
 
 The skill executes 8 phases sequentially (Phase 0 + 7 pipeline phases), pausing for user
@@ -124,7 +159,8 @@ confirmation at gates. **No write to VibeHub or to the markdown happens before i
 - Transform the parsed model into `content.json` following the [Content Schema](#content-schema).
 - Preserve **stable IDs as primary keys** and cross-references as **ID-valued foreign-key fields** (never flatten into prose).
 - Carry provenance on every item (`source` SRC-* ref and originating file/anchor) so the app can link back and Phase 6 can round-trip.
-- Stamp `schemaVersion`, `generatedAt`, and the canonical-source declaration (the project path / repo).
+- Stamp `schemaVersion` (2), `generatedAt`, `today` (anchors the app's countdowns), and the canonical-source declaration (the project path / repo).
+- Promote pivotal facts to **typed data** (see [UX principles](#ux-principles), #8): emit a `dependencies[]` collection (owner ref + human `ownerName`, `eta`/`etaDate`, `status`, `severity`, `impact`, `trackedBy`) so the app can sort, colour, count, and time them; the Timeline is derived from `due`/`eta` values.
 - **Never** place the API key, tokens, or any secret in `content.json`.
 **Output:** `content.json` (in-memory; written into the bundle in Phase 3).
 **Gate:** None — proceeds to Phase 3.
@@ -139,8 +175,8 @@ confirmation at gates. **No write to VibeHub or to the markdown happens before i
 - The app, on load:
   1. Tries `window.vibehub.storage.config.get()` and uses `cfg.llmFirst.content` when present (live, editable config).
   2. Falls back to the bundled `./content.json` (works on public shares and offline preview).
-- Render the included views: **Overview** (counts, status rollup), **Glossary** (`DEF-*`, ambiguous terms flagged), **Entities** (`ENT-*` with roles/relationships), **Activities** (`ACT-*` board grouped by status, owner, evidence, dependencies), **Decisions** (`DEC-*` with rationale, what they affect), **Relationships** (inline-SVG graph of ID links), **Sources** (`SRC-*`), **Consistency** (`CON-*/AMB-*/GAP-*`). Cross-references render as in-app navigation by stable ID.
-- **Edit affordances (two-way mode):** each editable item exposes an edit form whose result is written to the per-viewer store via `window.vibehub.storage.data.set('llmfirst.proposals', …)` as a **proposed edit** (browser JS can only write the per-viewer `data` scope, never the shared `config`). A "Proposed changes" panel lists pending proposals with an **Export proposals** button (copies JSON) so they can be fed back in Phase 6.
+- Build the views around the **question-driven information architecture** defined in [UX & Human-Digestibility Principles](#ux-principles): **Briefing** (synthesis landing: top risk, posture rollup, what's due next, what needs a decision), **Risks** (blocked/at-risk, highest severity first), **Timeline** (dated milestones + live countdowns), **Dependencies** (gating flow diagram + status board), **People** (ownership narrative + who-to-chase), **Decisions** (`DEC-*` with rationale and what they affect), and a single ID-first **Reference** view (glossary, sources, and a full ID index — the only place raw IDs are first-class). **Do not emit one tab per markdown file.** Cross-references render as **humanized** in-app navigation — show the name, keep the stable ID in `data-ref`/tooltip — and resolve to a canonical `item-<id>` anchor with a guaranteed `ref-<id>` fallback in Reference (never duplicate an `item-<id>`).
+- **Edit affordances (two-way mode):** editable items (e.g. `ACT-*` status) expose an edit form behind a progressive-disclosure expander; the result is written to the per-viewer store via `window.vibehub.storage.data.set('proposals', …)` (local fallback key `llmfirst:proposals`) as a **proposed edit** — browser JS can only write the per-viewer `data` scope, never the shared `config`. A "Your proposed edits" panel lists pending proposals as humanized from→to changes so they can be reconciled in Phase 6; offer an export/copy affordance where practical.
 - Keep the bundle self-contained: no external CDNs or network calls except the same-origin VibeHub storage/proxy. Do not embed secrets.
 **Output:** App bundle directory.
 **Gate:** Offer a local preview (open `index.html`). User confirms look & scope → Phase 4.
@@ -334,8 +370,9 @@ keys; cross-references are ID-valued fields.
 
 ```json
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "generatedAt": "2026-06-25T00:00:00Z",
+  "today": "2026-06-25T00:00:00Z",
   "project": {
     "name": "Project Name",
     "summary": "One-line summary from PROJECT.md",
@@ -347,20 +384,23 @@ keys; cross-references are ID-valued fields.
   "entities":      [ { "id": "ENT-001", "name": "", "type": "", "role": "", "relationships": ["ENT-002"], "source": "SRC-001" } ],
   "activities":    [ { "id": "ACT-001", "title": "", "owner": { "id": "ENT-001", "name": "" }, "status": "", "evidence": "", "dependencies": ["ACT-002"], "due": null, "source": "SRC-001" } ],
   "decisions":     [ { "id": "DEC-001", "title": "", "decision": "", "rationale": "", "date": null, "affects": ["ENT-001", "ACT-001"], "source": "SRC-001" } ],
+  "dependencies":  [ { "id": "DEP-001", "name": "", "ownerId": "ENT-007", "ownerName": "", "ref": "ENT-020", "eta": "Oct 31", "etaDate": "2026-10-31", "status": "blocked", "severity": "High", "impact": "", "trackedBy": "ACT-004", "source": "SRC-005" } ],
   "relationships": [ { "from": "ENT-001", "to": "ACT-001", "type": "owns", "description": "" } ],
   "sources":       [ { "id": "SRC-001", "title": "", "type": "", "location": "", "date": null, "status": "" } ],
   "consistency":   [ { "id": "AMB-001", "kind": "ambiguity", "severity": "High", "summary": "", "affects": ["SRC-001"], "resolution": "", "status": "open" } ]
 }
 ```
 
-**Invariants:** every item has a non-empty `id`; every value in a relationship/`affects`/`dependencies`/`owner.id`/`source` field is the `id` of an item present in `content.json`; no secret appears anywhere.
+**Invariants:** every item has a non-empty `id`; every value in a relationship/`affects`/`dependencies`/`owner.id`/`ownerId`/`ref`/`trackedBy`/`source` field is either the `id` of an item present in `content.json` or `null` where the schema allows it (e.g. an unassigned `ownerId`/`etaDate`); no secret appears anywhere.
+
+**`dependencies[]` (schema v2):** model each cross-service dependency as typed data so the UI can sort, colour, count, and time it. `status` is one of `blocked` / `pending` / `no-eta` / `on-track`; `severity` is `High` / `Medium` / `Low`; `etaDate` is an ISO date or `null` when there is no committed ETA; `ownerId` is an `ENT-*` ref or `null` (with `ownerName` always human-readable); `ref` and `trackedBy` are item IDs (typically the glossary/system entry and the `ACT-*` that tracks it). The **Timeline** view derives milestones from `dependencies[].eta`/`etaDate` and `activities[].due`, with countdowns relative to `today`; gating chains for the **Dependencies** flow come from `relationships[]` of `type: "gates"`.
 
 ### App Bundle Layout {#app-bundle-layout}
 
 ```
 bundle/                      ← zipped and pushed to /api/external/push
 ├── index.html               # shell + view containers
-├── app.js                   # loads config|content.json, renders views, edit forms → data scope
+├── app.js                   # loads config|content.json, renders question-driven views, edit forms → data scope
 ├── styles.css
 ├── content.json             # bundled snapshot (public-share / offline fallback)
 └── vibehub.config.json      # seeds Project Storage config on first upload
@@ -371,7 +411,7 @@ bundle/                      ← zipped and pushed to /api/external/push
 {
   "greeting": "<project name>",
   "description": "LLM-First front-end for <project name>",
-  "llmFirst": { "schemaVersion": 1, "content": { "...": "the content.json payload" } }
+  "llmFirst": { "schemaVersion": 2, "content": { "...": "the content.json payload" } }
 }
 ```
 
@@ -392,7 +432,7 @@ Written at the project root to persist the cross-system mapping (the `projectId`
 | slug | my-project |
 | lastDeployedVersion | v-xyz789 |
 | lastDeployedAt | 2026-06-25T00:00:00Z |
-| schemaVersion | 1 |
+| schemaVersion | 2 |
 ```
 
 ### Acceptance Criteria {#acceptance-criteria}
@@ -411,6 +451,9 @@ Written at the project root to persist the cross-system mapping (the `projectId`
 | AC-8 | Sync-back applies edits via `/llm-first-update`, preserving IDs/anchors/links; conflicts default to markdown | Phase 6 produces an `/llm-first-update` delta; AC-9 invariant holds afterward |
 | AC-9 | Graceful degradation | No key → bundle produced, deploy skipped with instructions; deploy skill absent → direct API used; Storage REST absent → Lightweight mode |
 | AC-10 | Phase 7 verifies the live version and re-checks markdown invariants | Live URL fetched, active `versionId` matches; `ACTIVITIES.md` AC-9 holds after sync-back |
+| AC-11 | Synthesis-first, question-driven IA — the landing view is a **Briefing** leading with the top risk + posture + what's-due-next; views are not one-per-file | Open the app: first view is Briefing with a hero risk, posture stats, and a next-up list; no tab is named after a markdown file |
+| AC-12 | IDs are humanized — cross-reference chips display **names**; raw `*-NNN` IDs are first-class only in the **Reference** view | No `data-ref` chip's visible text equals its raw ID; Reference exposes the ID index; every chip resolves to an `item-<id>` or `ref-<id>` anchor |
+| AC-13 | Pivotal facts are typed data — `dependencies[]` present with `status`/`severity`/`etaDate`; the **Timeline** (countdowns) and **Dependencies** (gating flow + status board) render from them | `content.json` carries `dependencies[]`; the app shows a timeline with live countdowns and a status board, and no `item-<id>` is duplicated |
 
 #### Test Scenarios
 
@@ -443,3 +486,8 @@ Written at the project root to persist the cross-system mapping (the `projectId`
 - **Input:** A project whose `ACTIVITIES.md` owner links to an `ENT-*`
 - **Expected:** `content.json` `owner.id` resolves to an entity in the file; the app renders it as a navigable link
 - **Validates:** AC-2, AC-3
+
+##### Scenario 7: Human-digestible projection
+- **Input:** A dependency-heavy project (owners, ETAs, a gating chain such as Front Door → 1CDN → RDX → SDX)
+- **Expected:** the **Briefing** leads with the top risk and a posture rollup; the **Timeline** shows live countdowns; **Dependencies** shows the gating flow plus a status board; cross-references display names rather than IDs, and raw IDs appear first-class only in **Reference**
+- **Validates:** AC-11, AC-12, AC-13
