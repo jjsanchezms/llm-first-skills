@@ -10,7 +10,7 @@ SKILLS_DIR="$REPO_DIR/skills"
 CLAUDE_SKILLS="$HOME/.claude/skills"
 COPILOT_SKILLS="$HOME/.copilot/skills"
 
-SKILLS=(llm-first-audit llm-first-init llm-first-planner-sync llm-first-reporting llm-first-self-update llm-first-update)
+SKILLS=(llm-first-audit llm-first-init llm-first-planner-sync llm-first-reporting llm-first-self-update llm-first-update llm-first-vibehub)
 
 copied=0
 for skill in "${SKILLS[@]}"; do
