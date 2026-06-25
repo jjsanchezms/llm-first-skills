@@ -28,6 +28,12 @@ Supports status briefs, executive summaries, team briefings, progress reports, a
 
 **[Skill Definition →](skills/llm-first-reporting/SKILL.md)**
 
+### `/llm-first-vibehub` — Front-End on VibeHub
+Projects an LLM-First project into an interactive web app hosted on [VibeHub](https://vibehub.microsoft.com).
+Serializes the project markdown into a static app, deploys it via the VibeHub API, keeps it updated as the project evolves, and reconciles edits made in VibeHub back into the canonical markdown (two-way, gated). Markdown stays the source of truth; the hosted app is a projection plus a reviewed edit surface.
+
+**[Skill Definition →](skills/llm-first-vibehub/SKILL.md)**
+
 ### `/llm-first-planner-sync` — Microsoft Planner Sync
 Two-way sync of LLM-First action items (`ACT-*`) with a Microsoft Planner plan.
 Each project folder maps to a bucket and each `ACT-*` to a task; surfaces a diff and gates writes on user approval in both directions.
@@ -65,6 +71,8 @@ llm-first-skills/
     │   └── SKILL.md                   # Skill definition (includes evaluation and acceptance criteria)
     ├── llm-first-reporting/
     │   └── SKILL.md                   # Skill definition (includes formatting conventions and acceptance criteria)
+    ├── llm-first-vibehub/
+    │   └── SKILL.md                   # Skill definition (front-end on VibeHub: deploy, update, two-way sync)
     ├── llm-first-planner-sync/
     │   └── SKILL.md                   # Skill definition (two-way Microsoft Planner sync)
     └── llm-first-self-update/

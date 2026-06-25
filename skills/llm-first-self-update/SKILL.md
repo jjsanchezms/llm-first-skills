@@ -81,6 +81,8 @@ The skill executes 7 phases sequentially (Phase 0 + 6 pipeline phases), pausing 
   - `skills/llm-first-update/SKILL.md`
   - `skills/llm-first-audit/SKILL.md`
   - `skills/llm-first-reporting/SKILL.md`
+  - `skills/llm-first-planner-sync/SKILL.md`
+  - `skills/llm-first-vibehub/SKILL.md`
   - `skills/llm-first-self-update/SKILL.md` (this skill)
   - All corresponding `commands/<name>.md` files
   - `.claude-plugin/plugin.json`
